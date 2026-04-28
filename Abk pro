@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Aboubakry - Gestion Données</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 20px; background: #f0f2f5; }
+        h2, h3 { text-align: center; color: #2c3e50; margin-bottom: 25px; }
+        .bloc { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        input, button { padding: 12px; margin: 8px 0; width: 100%; border-radius: 5px; border: 1px solid #ddd; font-size: 16px; }
+        button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1d4ed8; }
+        .donnee { padding: 12px; background: #f8f9fa; margin: 10px 0; border-radius: 5px; border-left: 4px solid #2563eb; }
+        #pageConnexion { display: block; }
+        #pagePrincipale { display: none; }
+
+        /* ICÔNES */
+        .reseaux { text-align: center; padding: 20px; }
+        .reseaux a { display: inline-block; margin: 0 15px; text-decoration: none; transition: transform 0.2s; cursor: pointer; }
+        .reseaux a:hover { transform: scale(1.2); }
+        .icone-reseau { width: 45px; height: 45px; }
+        .texte-reseau { margin-top: 10px; font-size: 14px; color: #666; }
+
+        /* POPUP */
+        .popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 9999; }
+        .popup-contenu { background: white; padding: 30px; border-radius: 10px; text-align: center; max-width: 300px; }
+        .popup-contenu p { font-size: 18px; font-weight: bold; margin: 15px 0; color: #333; }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE DE CONNEXION -->
+    <div id="pageConnexion" class="bloc">
+        <h2>🔒 Espace Aboubakry</h2>
+        <input type="password" id="motDePasse" placeholder="Entrez le mot de passe">
+        <button onclick="verifierAcces()">ENTRER</button>
+    </div>
+
+    <!-- PAGE PRINCIPALE -->
+    <div id="pagePrincipale" class="bloc">
+        <h2>📋 Enregistrer Mes Données</h2>
+        <input type="text" id="champNom" placeholder="Nom / Clé">
+        <input type="text" id="champValeur" placeholder="Valeur / Information">
+        <button onclick="sauvegarderDonnee()">💾 ENREGISTRER</button>
+        <button onclick="voirToutesDonnees()">👁️ AFFICHER</button>
+        <button onclick="supprimerToutes()">🗑️ EFFACER TOUT</button>
+        <button onclick="deconnecter()">🔐 DECONNEXION</button>
+        <div id="zoneResultat"></div>
+    </div>
+
+    <!-- RESEAUX SOCIAUX -->
+    <div class="bloc reseaux">
+        <h3>📌 Mes Références</h3>
+        <a onclick="ouvrirPopup('youtube')" title="YouTube">
+            <svg class="icone-reseau" viewBox="0 0 24 24" fill="#FF0000"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.793 31.247 31.247 0 0 0 .522 5.792 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .522-5.792 31.247 31.247 0 0 0-.522-5.793zM9.602 15.704V8.296l6.398 3.704-6.398 3.704z"/></svg>
+        </a>
+        <a onclick="ouvrirPopup('site')" title="Site Web">
+            <svg class="icone-reseau" viewBox="0 0 24 24" fill="#2563eb"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        </a>
+        <a onclick="ouvrirPopup('facebook')" title="Facebook">
+            <svg class="icone-reseau" viewBox="0 0 24 24" fill="#1877F2"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7.01H8.13v-2.9h2.31V8.79c0-2.31 1.39-3.57 3.46-3.57.99 0 2.01.18 2.01.18v2.18h-1.13c-1.12 0-1.47.7-1.47 1.42v1.7h2.6l-.42 2.9h-2.18v7.02c4.78-.77 8.44-4.9 8.44-9.9 0-5.53-4.5-10.02-10-10.02z"/></svg>
+        </a>
+        <p class="texte-reseau">Clique pour voir les contacts</p>
+    </div>
+
+    <!-- POPUP -->
+    <div id="maPopup" class="popup">
+        <div class="popup-contenu">
+            <h4 id="titrePopup"></h4>
+            <p id="lienPopup"></p>
+            <button onclick="fermerPopup()">Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        const MOT_DE_PASSE = "1234"; 
+
+        function verifierAcces() {
+            const saisie = document.getElementById('motDePasse').value;
+            if(saisie === MOT_DE_PASSE) {
+                document.getElementById('pageConnexion').style.display = "none";
+                document.getElementById('pagePrincipale').style.display = "block";
+            } else { alert("❌ Mot de passe incorrect !"); }
+        }
+        function deconnecter() {
+            document.getElementById('pagePrincipale').style.display = "none";
+            document.getElementById('pageConnexion').style.display = "block";
+            document.getElementById('motDePasse').value = "";
+        }
+        function sauvegarderDonnee() {
+            const nom = document.getElementById('champNom').value.trim();
+            const val = document.getElementById('champValeur').value.trim();
+            if(nom && val) { localStorage.setItem(nom, val); alert("✅ Enregistré !"); }
+            else { alert("⚠️ Remplis les deux champs"); }
+        }
+        function voirToutesDonnees() {
+            const res = document.getElementById('zoneResultat');
+            res.innerHTML = "<h4>📂 Mes données :</h4>";
+            for(let i=0; i<localStorage.length; i++) {
+                let k = localStorage.key(i);
+                res.innerHTML += `<div class='donnee'><strong>${k}:</strong> ${localStorage.getItem(k)}</div>`;
+            }
+        }
+        function supprimerToutes() { if(confirm("Supprimer tout ?")) { localStorage.clear(); alert("🗑️ Effacé !"); } }
+
+        // INFOS RESEAUX
+        function ouvrirPopup(type) {
+            document.getElementById('maPopup').style.display = "flex";
+            if(type === 'youtube') {
+                document.getElementById('titrePopup').innerText = "📺 YouTube";
+                document.getElementById('lienPopup').innerText = "@aboubakrysiddiki.53";
+            } else if(type === 'facebook') {
+                document.getElementById('titrePopup').innerText = "📘 Facebook";
+                document.getElementById('lienPopup').innerText = "nu.ro.397";
+            } else {
+                document.getElementById('titrePopup').innerText = "🌐 Site Web";
+                document.getElementById('lienPopup').innerText = "Lien officiel";
+            }
+        }
+        function fermerPopup() { document.getElementById('maPopup').style.display = "none"; }
+    </script>
+
+</body>
+</html>
